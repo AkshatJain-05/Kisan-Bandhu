@@ -3,8 +3,11 @@ from sqlalchemy import text
 
 from app.database import engine,Base
 from app.models.user import User
-from app.models.procurement_centre import ProcurementCenter
+from app.models.procurement_center import ProcurementCenter
 from app.routers.auth import router as auth_router
+from app.routers.procurement_centers import (
+    router as procurement_centers_router
+)
 
 app=FastAPI()
 
@@ -12,7 +15,7 @@ app=FastAPI()
 Base.metadata.create_all(bind=engine)
 
 app.include_router(auth_router)
-
+app.include_router(procurement_centers_router)
 
 @app.get("/")
 def home():
