@@ -3,6 +3,7 @@ from sqlalchemy import text
 
 from app.database import engine,Base
 from app.models.user import User
+from app.models.procurement_centre import ProcurementCenter
 from app.routers.auth import router as auth_router
 
 app=FastAPI()
