@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
+from app.core.dependencies import get_current_user
 from app.database import get_db
 from app.models.procurement_center import ProcurementCenter
 from app.schemas.procurement_center import ProcurementCenterResponse
@@ -12,14 +13,12 @@ router = APIRouter(
 )
 
 
-@router.get(
-    "/",
-    response_model=list[ProcurementCenterResponse]
-)
+@router.get("/", response_model=list[ProcurementCenterResponse])
 def get_procurement_centers(
     district: str,
     crop: str,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: str = Depends(get_current_user)
 ):
 
     centers = db.query(
