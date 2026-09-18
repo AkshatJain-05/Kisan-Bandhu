@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends,HTTPException
 from sqlalchemy.orm import Session
 
 from app.core.dependencies import get_current_user
@@ -31,4 +31,10 @@ def get_procurement_centers(
 
     ).all()
 
-    return centers
+    if (centers):
+        return centers
+    else:
+        raise HTTPException(
+                    status_code=404,
+                    detail="Centers of your preference are not available..."
+                )
