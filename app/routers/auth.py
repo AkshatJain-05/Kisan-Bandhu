@@ -10,8 +10,10 @@ from app.schemas.user import (
     LoginRequest,
     VerifyOTPRequest
 )
+from app.core.dependencies import (
+    get_current_user
+)
 
-from app.core.dependencies import get_current_user
 from app.core.security import create_access_token
 
 from datetime import datetime, timedelta, timezone
@@ -135,7 +137,9 @@ def verify_registration_otp(
 
     new_user = User(
         name=name,
-        phone=phone
+        phone=phone,
+        role="FARMER"
+
     )
 
     db.add(new_user)
@@ -144,7 +148,10 @@ def verify_registration_otp(
 
     delete_otp(phone)
 
-    access_token = create_access_token(phone)
+    access_token = create_access_token(
+    phone,
+    new_user.role
+)
 
     return {
         "message": "Registration successful",
@@ -198,11 +205,21 @@ def login(
 
 @router.post("/login/verify")
 def verify_login_otp(
-    request: VerifyOTPRequest
+    request: VerifyOTPRequest,
+    db: Session = Depends(get_db)
 ):
     phone = request.phone
     otp = request.otp
 
+    user = db.query(User).filter(
+    User.phone == phone
+    ).first()
+
+    if not user:
+        raise HTTPException(
+            status_code=404,
+        detail="User not found."
+    )
     data = get_otp_data(phone)
 
     if not data:
@@ -240,7 +257,10 @@ def verify_login_otp(
     # OTP is valid
     delete_otp(phone)
 
-    access_token = create_access_token(phone)
+    access_token = create_access_token(
+    phone,
+    user.role
+)
 
     return {
         "message": "Login successful",
@@ -248,12 +268,16 @@ def verify_login_otp(
         "access_token": access_token
     }
 
+
 @router.get("/me")
 def get_me(
-    current_user: str = Depends(get_current_user)
+    current_user: User = Depends(get_current_user)
 ):
     return {
         "message": "Authenticated user",
-        "phone": current_user
+        "id": current_user.id,
+        "name": current_user.name,
+        "phone": current_user.phone,
+        "role": current_user.role
     }
 

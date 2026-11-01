@@ -11,14 +11,14 @@ ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60
 
 
-def create_access_token(phone: str):
-
+def create_access_token(phone: str, role: str):
     expire = datetime.now(timezone.utc) + timedelta(
         minutes=ACCESS_TOKEN_EXPIRE_MINUTES
     )
 
     payload = {
         "sub": phone,
+        "role": role,
         "exp": expire
     }
 

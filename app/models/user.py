@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, DateTime
+from sqlalchemy import Column, Integer, String, DateTime,ForeignKey
 from sqlalchemy.sql import func
 from app.database import Base
 
@@ -13,6 +13,11 @@ class User(Base):
     phone = Column(
         String(15),
         unique=True,
+        nullable=False
+    )
+
+    role = Column(
+        String(30),
         nullable=False
     )
 
