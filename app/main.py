@@ -23,6 +23,7 @@ app.include_router(slots_router)
 app.include_router(bookings_router)
 app.include_router(procurement_centers_router)
 
+
 @app.get("/")
 def home():
    return {"message":"Your Backend is Connected to MySQL ..."}
@@ -45,3 +46,18 @@ def health_check():
             "database": "disconnected",
             "error": str(e)
         }
+
+
+# import json
+
+# with open(
+#     "ml_models/crop_disease/classes.json",
+#     encoding="utf-8"
+# ) as f:
+#     classes = json.load(f)
+
+# print("Number of classes:", len(classes))
+# print("Model output shape:", model.output_shape)
+
+# for i, label in enumerate(classes):
+#     print(i, label)
