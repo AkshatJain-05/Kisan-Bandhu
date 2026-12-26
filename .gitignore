@@ -20,4 +20,18 @@ __pycache__/
 
 # OS files
 .DS_Store
-Thumbs.db
+Thumbs.db.env
+.venv/
+node_modules/
+.expo/
+dist/
+*.log
+*.db
+__pycache__/
+
+.env.*
+!.env.example
+*.db-*
+*.pem
+*.key
+*.jks

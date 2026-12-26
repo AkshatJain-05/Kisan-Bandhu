@@ -1,3 +1,4 @@
+from datetime import datetime, timezone, timedelta
 from fastapi import APIRouter, Depends,HTTPException
 from sqlalchemy.orm import Session
 
@@ -36,6 +37,9 @@ def create_slot(
             status_code=404,
             detail="Procurement center not found."
         )
+
+    if datetime.combine(request.slot_date, request.start_time) <= datetime.now(timezone(timedelta(hours=5, minutes=30))).replace(tzinfo=None):
+        raise HTTPException(400, "Enter a future slot in Indian time.")
 
     if request.start_time >= request.end_time:
         raise HTTPException(

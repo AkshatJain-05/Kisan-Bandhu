@@ -1,3 +1,4 @@
+from datetime import datetime, timezone, timedelta
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
@@ -27,7 +28,7 @@ def create_booking(
     # 1. Find the requested slot
     slot = db.query(Slot).filter(
         Slot.id == request.slot_id
-    ).first()
+    ).with_for_update().first()
 
     if not slot:
         raise HTTPException(
@@ -36,6 +37,9 @@ def create_booking(
         )
 
     # 2. Check whether the slot is open
+    if datetime.combine(slot.slot_date, slot.start_time) <= datetime.now(timezone(timedelta(hours=5, minutes=30))).replace(tzinfo=None):
+        raise HTTPException(400, "This slot has already started.")
+
     if slot.status != "AVAILABLE":
         raise HTTPException(
             status_code=400,
@@ -58,7 +62,7 @@ def create_booking(
         Booking.farmer_id == current_user.id,
         Booking.slot_id == request.slot_id,
         Booking.status == "CONFIRMED"
-    ).first()
+    ).with_for_update().first()
 
     if existing_booking:
         raise HTTPException(
@@ -117,7 +121,7 @@ def cancel_booking(
     # 1. Find the booking
     booking = db.query(Booking).filter(
         Booking.id == booking_id
-    ).first()
+    ).with_for_update().first()
 
     if not booking:
         raise HTTPException(
@@ -142,9 +146,12 @@ def cancel_booking(
     # 4. Find the associated slot
     slot = db.query(Slot).filter(
         Slot.id == booking.slot_id
-    ).first()
+    ).with_for_update().first()
 
     # 5. Cancel booking
+    if slot and datetime.combine(slot.slot_date, slot.start_time) <= datetime.now(timezone(timedelta(hours=5, minutes=30))).replace(tzinfo=None):
+        raise HTTPException(400, "This slot has already started.")
+
     booking.status = "CANCELLED"
 
     # 6. Free the slot capacity
@@ -158,3 +165,18 @@ def cancel_booking(
     db.refresh(booking)
 
     return booking
+
+from app.models.procurement_center import ProcurementCenter
+from app.schemas.booking import Visit
+
+
+@router.get("/visits", response_model=list[Visit])
+def visits(db: Session = Depends(get_db), user: User = Depends(get_current_farmer)):
+    rows = (db.query(Booking, Slot, ProcurementCenter)
+            .join(Slot, Booking.slot_id == Slot.id)
+            .join(ProcurementCenter, Slot.center_id == ProcurementCenter.id)
+            .filter(Booking.farmer_id == user.id)
+            .order_by(Slot.slot_date, Slot.start_time, Booking.id.desc()).all())
+    return [dict(id=b.id, farmer_id=b.farmer_id, slot_id=b.slot_id,
+                 status=b.status, created_at=b.created_at, slot=s, center=c)
+            for b, s, c in rows]

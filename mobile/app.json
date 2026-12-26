@@ -1,0 +1,10 @@
+{
+  "expo": {
+    "name": "Kisan Bandhu",
+    "slug": "kisan-bandhu",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "android": { "package": "in.kisanbandhu.procurement" },
+    "plugins": ["expo-secure-store"]
+  }
+}
